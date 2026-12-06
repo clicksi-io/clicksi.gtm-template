@@ -214,3 +214,24 @@ Record each result in this file (a "Live check results" section): what was run, 
    (marked in `clk_s`), and to store two hashes (user agent, IP) instead of one?
 5. **Live check access:** who creates the GTM account and containers (needs a Google sign-in), and is an HTTPS tunnel
    acceptable if GTM refuses `http://localhost` for the server container?
+
+## Live check results: web container (2026-12-06)
+
+Run in a real GTM web container (account "Clicksi (spike)", container "clicksi-spike-web", unpublished; Preview only)
+against the local test site in `spike/test-site/` (served on `http://localhost:5500`), with the probe imported from
+`spike/web-probe.tpl`. The server part (B) is skipped until GT4 (owner decision T8.5). Steps 6 (URL length) and 7
+(permission refusal) were not run; the docs cover 7, and the real URLs stay far below any length limit.
+
+| Plan step | Result |
+|---|---|
+| Import a `.tpl` | **Works.** The template editor's Import reads the file with its fields, all 6 permissions and the `___TESTS___` section. |
+| 9. Template tests | **Confirmed.** Both tests in `___TESTS___` ran in the editor's Tests tab: "Executed 2 tests (SUCCESS)". They run only there, not from a command line. |
+| 4. Capture | **Confirmed.** On `index.html?clk_tc=TC&clk_s=S&coupon=C` the probe read `TC S C`, consent read `true true` (no Consent Mode on the page = granted), and wrote `clicksi_attr`. The cookie: host-only (`domain:'auto'` on `localhost`), path `/`, `Secure`, `SameSite=Lax`, expiry +30 days, and `getCookieValues` reads it back on the next page. |
+| 5. Purchase pixel | **Confirmed.** On the thank-you page (GA4 `purchase` pushed to the data layer) the tag fired on the Custom Event `purchase`, built the collect URL with the codes read from the cookie (103 chars), and `sendPixel` sent it; the failure callback ran because the endpoint doesn't exist yet and answers no image. So `collect` must return a real 1×1 GIF with 200, as in §1. |
+| 8. Consent | **Confirmed.** With Consent Mode `default` denied: consent read `false false` and **no cookie** was written. When the page granted consent 2 s later, `addConsentListener` fired (`ad_storage true`). On the thank-you page the pixel went out **without codes** (99 chars) — the click was lost. This is why the web template writes the cookie in the consent listener when consent is granted after landing (T8.3). |
+
+**Practical notes for GT3 / GT6:**
+- Tag Assistant only reports the window it opens itself (or pages that window navigates to); a page opened separately
+  with `gtm_debug` isn't in debug mode.
+- The GA4 `purchase` event pushed before the GTM snippet is still picked up by a Custom Event trigger.
+- The spike container is kept unpublished for GT3; delete it after GT3 if it is no longer needed.
