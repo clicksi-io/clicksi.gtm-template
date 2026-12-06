@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GT0 test shop</title>
+<script>
+// GT0 consent check: denied by default, granted 2 s later (a visitor accepting the banner after landing).
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied' });
+setTimeout(function () { gtag('consent', 'update', { ad_storage: 'granted', analytics_storage: 'granted' }); }, 2000);
+</script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+</head>
+<body>
+<h1>GT0 test shop: landing page</h1>
+<p>Open with <code>?clk_tc=TC&amp;clk_s=S&amp;coupon=C</code>. Then go to the <a href="thanks.html">thank-you page</a>.</p>
+<script>
+// GT0: simulate the buyer reaching the order confirmation in the same (debug) window.
+if (location.search.indexOf('clk_tc=') >= 0) setTimeout(function () { location.href = 'thanks.html'; }, 4000);
+</script>
+</body>
+</html>
